@@ -61,7 +61,7 @@ curl -X POST ${origin}/api/v1/links \\
           <code>{curl}</code>
         </pre>
         <div className="mt-3 flex flex-wrap gap-4 font-mono text-xs">
-          <a href="/api/v1/chain/export" className="text-dim hover:text-bone">
+          <a href="/api/v1/chain/export?offset=0&limit=100" className="text-dim hover:text-bone">
             {tf("export")}
           </a>
           <a href="/api/v1/verify" className="text-dim hover:text-bone">

@@ -21,7 +21,7 @@ export async function SiteFooter({ site }: { site: SiteLinks }) {
               <LinkedInIcon className="h-3.5 w-3.5" /> {site.creator ? tn("by", { name: site.creator }) : "LinkedIn"}
             </a>
           )}
-          <a href="/api/v1/chain/export" className="hover:text-bone">
+          <a href="/api/v1/chain/export?offset=0&limit=100" className="hover:text-bone">
             {tf("export")}
           </a>
           <a href="/api/v1/verify" className="hover:text-bone">

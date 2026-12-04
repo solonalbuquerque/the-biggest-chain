@@ -5,19 +5,24 @@ import { readFile } from "node:fs/promises";
 import { GENESIS_PREV_HASH, verifyLink } from "../src/hash.ts";
 
 const target = process.argv[2] ?? process.env.PUBLIC_URL ?? "http://localhost:3000";
-const PAGE = 5000;
+const PAGE = 100; // the export is paginated (max 100 per request)
 
 async function* lines() {
   if (!/^https?:\/\//.test(target)) {
     for (const l of (await readFile(target, "utf8")).split("\n")) if (l.trim()) yield JSON.parse(l);
     return;
   }
-  for (let from = 1; ; from += PAGE) {
-    const res = await fetch(`${target.replace(/\/$/, "")}/api/v1/chain/export?from=${from}&to=${from + PAGE - 1}`);
+  for (let offset = 0; ; offset += PAGE) {
+    const res = await fetch(`${target.replace(/\/$/, "")}/api/v1/chain/export?offset=${offset}&limit=${PAGE}`);
+    if (res.status === 429) {
+      await new Promise((r) => setTimeout(r, 5000)); // rate limited: wait and retry the same page
+      offset -= PAGE;
+      continue;
+    }
     if (!res.ok) throw new Error(`export failed: HTTP ${res.status}`);
     const body = (await res.text()).split("\n").filter((l) => l.trim());
     for (const l of body) yield JSON.parse(l);
-    if (body.length < PAGE) return;
+    if (!res.headers.get("x-next-offset")) return;
   }
 }
 

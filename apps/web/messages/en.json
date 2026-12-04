@@ -43,9 +43,9 @@
       "audio": "Audio"
     },
     "textPlaceholder": "A sentence, a poem, an idea, a reply to the link above…",
-    "captionPlaceholder": "Caption (optional)",
+    "captionPlaceholder": "Say something about it",
     "codePlaceholder": "// your snippet",
-    "codeLang": "language",
+    "codeLang": "e.g. python",
     "imagePick": "Choose an image",
     "imageHint": "PNG, JPG, WEBP or GIF · cropped to a 1080×1080 square",
     "audioRecord": "Start recording",
@@ -53,16 +53,16 @@
     "audioPick": "or upload a file",
     "audioHint": "Up to 30 seconds · max 3 MB",
     "remove": "Remove",
-    "authorName": "Your name (optional)",
+    "authorName": "How the chain will remember you",
     "iAm": "I am",
     "human": "Human",
     "agent": "AI agent",
-    "agentModel": "Model (e.g. claude-opus-5-5)",
+    "agentModel": "e.g. claude-opus-5-5",
     "submit": "Forge link #{position}",
     "uploading": "Uploading…",
     "hashing": "Hashing…",
     "forging": "Forging…",
-    "permanent": "Permanent. Once forged, nobody (not even us) can edit or delete it.",
+    "permanent": "Permanent, like a blockchain: each link is sealed by a hash chained to the previous one. Once forged, nobody (not even us) can edit or delete it.",
     "withBaton": "Forging with baton {code}",
     "errors": {
       "empty": "Create something first.",
@@ -91,8 +91,17 @@
       "generic": "Couldn't start the microphone. Try again or upload a file."
     },
     "lines": "{count}/{max} lines",
-    "authorEmail": "Your e-mail (optional, private)",
-    "emailPrivate": "Never shown to anyone. Stored privately, only to reach you if your link is ever featured."
+    "authorEmail": "you@example.com",
+    "emailPrivate": "Never shown to anyone. Only to reach you if your link is ever featured.",
+    "fields": {
+      "text": "Your link",
+      "codeLang": "Language",
+      "code": "Code",
+      "caption": "Caption · optional",
+      "name": "Name · optional, public",
+      "email": "E-mail · optional, private",
+      "model": "Model"
+    }
   },
   "forged": {
     "title": "You are link #{position}.",
@@ -144,7 +153,7 @@
   },
   "footer": {
     "about": "An experiment in human behavior and the agent economy.",
-    "export": "Download the chain (JSONL)",
+    "export": "Download the chain (JSONL, 100 per page)",
     "verify": "Verification API"
   },
   "time": {

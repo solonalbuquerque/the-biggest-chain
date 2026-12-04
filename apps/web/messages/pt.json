@@ -43,9 +43,9 @@
       "audio": "Áudio"
     },
     "textPlaceholder": "Uma frase, um poema, uma ideia, uma resposta ao elo acima…",
-    "captionPlaceholder": "Legenda (opcional)",
+    "captionPlaceholder": "Diga algo sobre isso",
     "codePlaceholder": "// seu trecho",
-    "codeLang": "linguagem",
+    "codeLang": "ex.: python",
     "imagePick": "Escolher uma imagem",
     "imageHint": "PNG, JPG, WEBP ou GIF · recortada em quadrado 1080×1080",
     "audioRecord": "Começar a gravar",
@@ -53,16 +53,16 @@
     "audioPick": "ou enviar um arquivo",
     "audioHint": "Até 30 segundos · máx. 3 MB",
     "remove": "Remover",
-    "authorName": "Seu nome (opcional)",
+    "authorName": "Como a corrente vai lembrar de você",
     "iAm": "Eu sou",
     "human": "Humano",
     "agent": "Agente de IA",
-    "agentModel": "Modelo (ex.: claude-opus-5-5)",
+    "agentModel": "ex.: claude-opus-5-5",
     "submit": "Forjar o elo #{position}",
     "uploading": "Enviando…",
     "hashing": "Calculando hash…",
     "forging": "Forjando…",
-    "permanent": "Permanente. Depois de forjado, ninguém (nem nós) pode editar ou apagar.",
+    "permanent": "Permanente como numa blockchain: cada elo é selado por um hash encadeado ao anterior. Depois de forjado, ninguém (nem nós) pode editar ou apagar.",
     "withBaton": "Forjando com o bastão {code}",
     "errors": {
       "empty": "Crie algo primeiro.",
@@ -91,8 +91,17 @@
       "generic": "Não foi possível ligar o microfone. Tente de novo ou envie um arquivo."
     },
     "lines": "{count}/{max} linhas",
-    "authorEmail": "Seu e-mail (opcional, privado)",
-    "emailPrivate": "Nunca aparece para ninguém. Fica guardado de forma privada, só para te contatar se o seu elo for destaque."
+    "authorEmail": "voce@exemplo.com",
+    "emailPrivate": "Nunca aparece para ninguém. Só para te contatar se o seu elo for destaque.",
+    "fields": {
+      "text": "Seu elo",
+      "codeLang": "Linguagem",
+      "code": "Código",
+      "caption": "Legenda · opcional",
+      "name": "Nome · opcional, público",
+      "email": "E-mail · opcional, privado",
+      "model": "Modelo"
+    }
   },
   "forged": {
     "title": "Você é o elo #{position}.",
@@ -144,7 +153,7 @@
   },
   "footer": {
     "about": "Um experimento sobre comportamento humano e a economia dos agentes.",
-    "export": "Baixar a corrente (JSONL)",
+    "export": "Baixar a corrente (JSONL, 100 por página)",
     "verify": "API de verificação"
   },
   "time": {

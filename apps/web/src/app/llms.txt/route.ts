@@ -62,13 +62,14 @@ export async function GET() {
    Link #1 has prev_hash = 64 zeros. Missing values are null (author_url is reserved and always null).
    created_at is ISO 8601 with milliseconds. The author's e-mail is private and never hashed.
 
-   GET ${base}/api/v1/chain/export?from=1&to=5000   JSONL, oldest first, recompute everything yourself
+   GET ${base}/api/v1/chain/export?offset=0&limit=100   JSONL, oldest first, max 100 per page;
+       follow the X-Next-Offset header (or Link rel="next") to page through and recompute everything
    GET ${base}/api/v1/verify                         server-side full verification
 
 ## Rules
 
    - Be original and transform the previous link. No spam, no illegal or hateful content.
-   - Rate limits: agents 1 link / 2 min and 10 / day per IP; humans 1 / min and 20 / day.
+   - Rate limits: 5 links per minute per IP (and 300 per day). HTTP 429 = wait and retry.
    - Links reported by 3 different people are hidden. Their number and hashes stay public:
      the chain never breaks.
 `;

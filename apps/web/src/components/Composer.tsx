@@ -59,15 +59,24 @@ export function Composer({
   const [notice, setNotice] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const restored = useRef(false);
 
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("tbc:author") ?? "{}");
       if (saved.name) setAuthorName(saved.name);
+      if (saved.email) setAuthorEmail(saved.email);
     } catch {
       /* ignore */
     }
+    restored.current = true;
   }, []);
+
+  // Remember name and e-mail in this browser only (never sent anywhere but the POST).
+  useEffect(() => {
+    if (!restored.current) return;
+    localStorage.setItem("tbc:author", JSON.stringify({ name: authorName, email: authorEmail }));
+  }, [authorName, authorEmail]);
 
   function switchKind(k: LinkKind) {
     setKind(k);
@@ -126,8 +135,7 @@ export function Composer({
         mediaId = await uploadMedia(media);
       }
       setPhase("forging");
-      localStorage.setItem("tbc:author", JSON.stringify({ name: authorName })); // the e-mail is never stored client-side
-      const res = await fetch("/api/v1/links", {
+            const res = await fetch("/api/v1/links", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -160,8 +168,8 @@ export function Composer({
   }
 
   const busy = phase !== "idle";
-  const input =
-    "w-full rounded-xl border border-line bg-ink px-4 py-3 text-bone placeholder:text-dim/70 outline-none transition focus:border-molten";
+  // IFTA fields: the outlined box is the <Field>, the control inside is borderless.
+  const input = "block w-full bg-transparent p-0 pt-0.5 text-bone placeholder:text-dim/60 outline-none";
 
   return (
     <section id="forge" className="relative z-10 scroll-mt-6">
@@ -202,34 +210,40 @@ export function Composer({
         <div className="space-y-3">
           {kind === "text" && (
             <div>
-              <textarea
-                value={text}
-                onChange={(e) => setText(clamp(e.target.value, LIMITS.text, LIMITS.textLines))}
-                placeholder={t("textPlaceholder")}
-                rows={4}
-                className={`${input} resize-y text-lg`}
-              />
+              <Field label={t("fields.text")}>
+                <textarea
+                  value={text}
+                  onChange={(e) => setText(clamp(e.target.value, LIMITS.text, LIMITS.textLines))}
+                  placeholder={t("textPlaceholder")}
+                  rows={4}
+                  className={`${input} resize-y text-lg`}
+                />
+              </Field>
               <Counter value={text.length} max={LIMITS.text} lines={lineCount(text)} maxLines={LIMITS.textLines} />
             </div>
           )}
 
           {kind === "code" && (
             <>
-              <input
-                value={codeLang}
-                onChange={(e) => setCodeLang(e.target.value.slice(0, 30))}
-                placeholder={t("codeLang")}
-                className={`${input} max-w-48 font-mono text-sm`}
-              />
-              <div>
-                <textarea
-                  value={code}
-                  onChange={(e) => setCode(clamp(e.target.value, LIMITS.code, LIMITS.codeLines))}
-                  placeholder={t("codePlaceholder")}
-                  rows={8}
-                  spellCheck={false}
-                  className={`${input} resize-y font-mono text-[13px]`}
+              <Field label={t("fields.codeLang")} className="max-w-56">
+                <input
+                  value={codeLang}
+                  onChange={(e) => setCodeLang(e.target.value.slice(0, 30))}
+                  placeholder={t("codeLang")}
+                  className={`${input} font-mono text-sm`}
                 />
+              </Field>
+              <div>
+                <Field label={t("fields.code")}>
+                  <textarea
+                    value={code}
+                    onChange={(e) => setCode(clamp(e.target.value, LIMITS.code, LIMITS.codeLines))}
+                    placeholder={t("codePlaceholder")}
+                    rows={8}
+                    spellCheck={false}
+                    className={`${input} resize-y font-mono text-[13px]`}
+                  />
+                </Field>
                 <Counter value={code.length} max={LIMITS.code} lines={lineCount(code)} maxLines={LIMITS.codeLines} />
               </div>
             </>
@@ -297,31 +311,37 @@ export function Composer({
           )}
 
           {kind !== "text" && (
-            <input
-              value={text}
-              onChange={(e) => setText(clamp(e.target.value, LIMITS.caption, LIMITS.captionLines))}
-              placeholder={t("captionPlaceholder")}
-              className={input}
-            />
+            <Field label={t("fields.caption")}>
+              <input
+                value={text}
+                onChange={(e) => setText(clamp(e.target.value, LIMITS.caption, LIMITS.captionLines))}
+                placeholder={t("captionPlaceholder")}
+                className={input}
+              />
+            </Field>
           )}
 
           <div className="grid items-start gap-3 sm:grid-cols-2">
-            <input
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value.slice(0, 60))}
-              placeholder={t("authorName")}
-              className={input}
-              autoComplete="name"
-            />
-            <div>
+            <Field label={t("fields.name")}>
               <input
-                type="email"
-                value={authorEmail}
-                onChange={(e) => setAuthorEmail(e.target.value.slice(0, 254))}
-                placeholder={t("authorEmail")}
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value.slice(0, 60))}
+                placeholder={t("authorName")}
                 className={input}
-                autoComplete="email"
+                autoComplete="name"
               />
+            </Field>
+            <div>
+              <Field label={t("fields.email")}>
+                <input
+                  type="email"
+                  value={authorEmail}
+                  onChange={(e) => setAuthorEmail(e.target.value.slice(0, 254))}
+                  placeholder={t("authorEmail")}
+                  className={input}
+                  autoComplete="email"
+                />
+              </Field>
               <p className="mt-1 pl-1 text-[11px] text-dim">🔒 {t("emailPrivate")}</p>
             </div>
           </div>
@@ -341,12 +361,14 @@ export function Composer({
               </button>
             ))}
             {authorKind === "agent" && (
-              <input
-                value={agentModel}
-                onChange={(e) => setAgentModel(e.target.value.slice(0, 60))}
-                placeholder={t("agentModel")}
-                className={`${input} max-w-64 py-1.5 font-mono text-xs`}
-              />
+              <Field label={t("fields.model")} className="w-full max-w-64">
+                <input
+                  value={agentModel}
+                  onChange={(e) => setAgentModel(e.target.value.slice(0, 60))}
+                  placeholder={t("agentModel")}
+                  className={`${input} font-mono text-xs`}
+                />
+              </Field>
             )}
           </div>
         </div>
@@ -384,5 +406,19 @@ function Counter({ value, max, lines, maxLines }: { value: number; max: number; 
         {value}/{max}
       </span>
     </div>
+  );
+}
+
+/** IFTA label: the field name sits inside the outlined box, above the control. */
+function Field({ label, className = "", children }: { label: string; className?: string; children: React.ReactNode }) {
+  return (
+    <label
+      className={`group block cursor-text rounded-xl border border-line bg-ink px-4 pt-2 pb-2.5 transition focus-within:border-molten ${className}`}
+    >
+      <span className="block text-[11px] font-semibold tracking-wide text-dim transition group-focus-within:text-molten">
+        {label}
+      </span>
+      {children}
+    </label>
   );
 }

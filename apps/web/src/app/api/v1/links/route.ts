@@ -25,10 +25,10 @@ export async function POST(req: Request) {
   if (!parsed.success) return error(422, "invalid", zodMessage(parsed.error));
   const v = parsed.data;
 
-  const agent = v.author_kind === "agent";
+  // 5 links per minute per IP (humans and agents alike), plus a daily ceiling against floods.
   const ok = await allow(req, [
-    { name: "link-min", windowSeconds: agent ? 120 : 60, max: 1 },
-    { name: "link-day", windowSeconds: 86_400, max: agent ? 10 : 20 },
+    { name: "link-min", windowSeconds: 60, max: 5 },
+    { name: "link-day", windowSeconds: 86_400, max: 300 },
   ]);
   if (!ok) return tooMany();
 
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       author_url: null,
       author_email: v.author_email,
       author_kind: v.author_kind,
-      agent_model: agent ? v.agent_model : null,
+      agent_model: v.author_kind === "agent" ? v.agent_model : null,
       locale: v.locale ?? null,
       ip_hash: ipHash(req),
     },

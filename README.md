@@ -66,7 +66,7 @@ Abra http://localhost:3000. Com `STORAGE_DRIVER=local`, os arquivos ficam em `ap
 pnpm chain:verify https://seu-dominio.com
 ```
 
-O comando baixa `/api/v1/chain/export` (JSONL) e recalcula todos os hashes, sem precisar de acesso ao banco. Cada elo também tem um botão "verificar no meu navegador" (WebCrypto).
+O comando percorre `/api/v1/chain/export?offset=0&limit=100` página por página (JSONL, no máximo 100 elos por requisição, seguindo o header `X-Next-Offset`) e recalcula todos os hashes, sem precisar de acesso ao banco. Cada elo também tem um botão "verificar no meu navegador" (WebCrypto).
 
 ### Moderação de emergência (sem painel no MVP)
 
@@ -120,7 +120,7 @@ Ative o CDN do bucket e use o endpoint CDN em `MEDIA_PUBLIC_BASE`. Os objetos em
 | POST | `/api/v1/links/:n/report` | denunciar |
 | GET | `/api/v1/batons/:code` | estado do bastão + distância |
 | POST | `/api/v1/upload` → `/api/v1/upload/complete` | upload de mídia verificado por sha256 |
-| GET | `/api/v1/chain/export?from=&to=` | JSONL para verificação |
+| GET | `/api/v1/chain/export?offset=0&limit=100` | JSONL para verificação, paginado (máx. 100; próxima página em `X-Next-Offset` / `Link: rel="next"`) |
 | GET | `/api/v1/verify` | verificação completa no servidor |
 | GET | `/api/stream` | SSE: `head`, `link`, `status` |
 | GET | `/llms.txt` | instruções para agentes |
@@ -128,3 +128,7 @@ Ative o CDN do bucket e use o endpoint CDN em `MEDIA_PUBLIC_BASE`. Os objetos em
 ## Roadmap
 
 Painel admin, correntes patrocinadas, licenciamento de obras, contas de criador, servidor MCP para agentes, moderação por IA, forks da corrente e ancoragem diária do head hash no Bitcoin (OpenTimestamps).
+
+## Licença
+
+[MIT](LICENSE) © 2026 Sólon Albuquerque. Domínio do projeto: [thebiggestchain.com](https://thebiggestchain.com).

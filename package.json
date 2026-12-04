@@ -1,6 +1,8 @@
 {
   "name": "the-biggest-chain",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://thebiggestchain.com",
   "packageManager": "pnpm@10.7.1",
   "scripts": {
     "dev": "pnpm --filter web dev",
