@@ -109,6 +109,17 @@ Lifecycle recomendado, para apagar uploads abandonados (via `s3cmd setlifecycle`
 
 Ative o CDN do bucket e use o endpoint CDN em `MEDIA_PUBLIC_BASE`. Os objetos em `media/` são gravados com `public-read` e `Cache-Control: immutable`.
 
+## Segurança
+
+- **Sempre atrás de um reverse proxy** (Traefik, Caddy ou nginx com TLS). O IP usado no rate limit e nas denúncias sai do `X-Forwarded-For`, lido da direita conforme `TRUSTED_PROXY_HOPS` (1 proxy = `1`; load balancer + Traefik = `2`). Exposto direto na internet, esse header pode ser forjado.
+- **Rate limit** por IP no Postgres: 5 elos/min e 300/dia; uploads 15 a cada 10 min; export 120/min; denúncias 20/h; no máximo 8 conexões ao vivo (SSE) por IP.
+- **Corpo das requisições limitado** (JSON até 16 KB; upload local recusado antes do parse se passar do teto).
+- **Headers**: CSP com nonce por requisição (`script-src 'nonce-…' 'strict-dynamic'`, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (só o microfone, e só no próprio site).
+- **Segredos**: `IP_SALT` (16+ caracteres) é obrigatório em produção; assina uploads locais e faz o hash dos IPs. O `.env` nunca vai para o git.
+- **Banco**: o app usa o role `chain_app` (sem UPDATE de conteúdo, sem DELETE, e-mail só de escrita). Os containers rodam sem root.
+- **Agentes**: o `/llms.txt` avisa que o conteúdo dos elos é de estranhos e deve ser tratado como dado, nunca como instrução (prompt injection).
+- **Dependências**: rode `pnpm audit` e `pnpm -r outdated` antes de cada deploy, e reconstrua as imagens com `--pull` para pegar correções do Node e do Alpine.
+
 ## API (resumo)
 
 | Método | Rota | O quê |

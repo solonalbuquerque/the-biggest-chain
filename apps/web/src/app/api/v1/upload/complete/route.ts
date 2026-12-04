@@ -1,6 +1,6 @@
 import { MAX_IMAGE_SIDE, imageSize, isAllowedMime, maxBytesFor, mediaKey, mediaKindOf, mediaUrl, sha256Hex } from "@chain/db";
 import { completeSchema, zodMessage } from "@/lib/schemas";
-import { error, json } from "@/lib/server";
+import { allow, error, json, badBody, readJson, tooMany } from "@/lib/server";
 import { isIncomingKey, storage } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,11 @@ export const dynamic = "force-dynamic";
  * sha256 and only then writes the immutable `media/<sha256>.<ext>` object.
  */
 export async function POST(req: Request) {
-  const parsed = completeSchema.safeParse(await req.json().catch(() => null));
+  // Re-hashing an upload costs I/O: same budget as presigning.
+  if (!(await allow(req, [{ name: "upload-complete", windowSeconds: 600, max: 20 }]))) return tooMany();
+  const input = await readJson(req, 2048);
+  if (!input.ok) return badBody(input.status);
+  const parsed = completeSchema.safeParse(input.data);
   if (!parsed.success) return error(422, "invalid", zodMessage(parsed.error));
   const { key, sha256, mime } = parsed.data;
   if (!isIncomingKey(key)) return error(400, "bad_key", "Unknown upload key.");

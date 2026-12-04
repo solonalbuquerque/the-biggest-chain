@@ -1,6 +1,6 @@
 import { appendLink, listLinks, mediaKey, mediaKindOf } from "@chain/db";
 import { newLinkSchema, zodMessage } from "@/lib/schemas";
-import { allow, error, ipHash, json, publicUrl, tooMany } from "@/lib/server";
+import { allow, error, ipHash, json, publicUrl, badBody, readJson, tooMany } from "@/lib/server";
 import { storage } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -15,13 +15,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return error(400, "bad_json", "Body must be JSON.");
-  }
-  const parsed = newLinkSchema.safeParse(body);
+  const body = await readJson(req);
+  if (!body.ok) return badBody(body.status);
+  const parsed = newLinkSchema.safeParse(body.data);
   if (!parsed.success) return error(422, "invalid", zodMessage(parsed.error));
   const v = parsed.data;
 

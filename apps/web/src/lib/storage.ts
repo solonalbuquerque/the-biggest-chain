@@ -10,6 +10,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
+import { serverSecret } from "./server";
 
 /**
  * Two-step, tamper-proof upload:
@@ -109,7 +110,7 @@ class SpacesStorage implements Storage {
 // ───────────────────────── Local disk (dev / self-hosted) ─────────────────────────
 
 function uploadSecret(): string {
-  return process.env.IP_SALT ?? "dev-salt";
+  return serverSecret();
 }
 
 export function signLocalUpload(key: string, mime: string, maxBytes: number, exp: number): string {

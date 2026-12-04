@@ -1,4 +1,5 @@
-import { error, json } from "@/lib/server";
+import { MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from "@chain/db";
+import { allow, error, json, tooMany } from "@/lib/server";
 import { checkLocalUpload, localStorageDriver } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -7,6 +8,12 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const local = localStorageDriver();
   if (!local) return error(404, "not_found", "Local storage is disabled.");
+
+  // Refuse oversized bodies before parsing the multipart form into memory.
+  const declared = Number(req.headers.get("content-length") ?? NaN);
+  if (!Number.isFinite(declared)) return error(411, "length_required", "Content-Length required.");
+  if (declared > Math.max(MAX_IMAGE_BYTES, MAX_AUDIO_BYTES) + 16_384) return error(413, "too_large", "File too large.");
+  if (!(await allow(req, [{ name: "upload-local", windowSeconds: 600, max: 20 }]))) return tooMany();
 
   const form = await req.formData().catch(() => null);
   if (!form) return error(400, "bad_form", "Expected multipart/form-data.");

@@ -3,7 +3,7 @@
 #   docker build --target web     → Next.js standalone server
 #   docker build --target migrate → one-shot SQL migrations + app role
 
-FROM node:22-alpine AS base
+FROM node:24-alpine AS base
 RUN corepack enable
 WORKDIR /repo
 
@@ -18,8 +18,9 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter web build
 
-FROM node:22-alpine AS web
+FROM node:24-alpine AS web
 WORKDIR /app
+RUN apk upgrade --no-cache
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 DATA_DIR=/data
 RUN addgroup -S chain && adduser -S chain -G chain && mkdir -p /data && chown chain:chain /data
 COPY --from=build --chown=chain:chain /repo/apps/web/.next/standalone ./
@@ -29,9 +30,10 @@ USER chain
 EXPOSE 3000
 CMD ["node", "apps/web/server.js"]
 
-FROM node:22-alpine AS migrate
+FROM node:24-alpine AS migrate
 WORKDIR /app
-RUN npm init -y >/dev/null && npm install --omit=dev pg@8 >/dev/null
+RUN apk upgrade --no-cache && npm init -y >/dev/null && npm install --omit=dev --no-audit --no-fund pg@8.23.1 >/dev/null
+USER node
 COPY packages/db/migrations ./migrations
 COPY packages/db/scripts ./scripts
 ENV MIGRATIONS_DIR=/app/migrations

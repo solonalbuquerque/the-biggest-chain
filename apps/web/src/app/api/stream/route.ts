@@ -1,12 +1,35 @@
 import { getHead } from "@chain/db";
 import { subscribe } from "@/lib/realtime";
+import { ipHash } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+// Open streams per IP and in total: one browser needs 1-2, so this only stops floods.
+const PER_IP = 8;
+const TOTAL = Number(process.env.SSE_MAX_CONNECTIONS ?? 5000);
+const g = globalThis as unknown as { __sse?: { total: number; byIp: Map<string, number> } };
+const conns = (g.__sse ??= { total: 0, byIp: new Map() });
+
 export async function GET(req: Request) {
+  const who = ipHash(req);
+  if ((conns.byIp.get(who) ?? 0) >= PER_IP || conns.total >= TOTAL) {
+    return new Response("too many open streams", { status: 429, headers: { "Retry-After": "30" } });
+  }
+  conns.total++;
+  conns.byIp.set(who, (conns.byIp.get(who) ?? 0) + 1);
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    conns.total--;
+    const n = (conns.byIp.get(who) ?? 1) - 1;
+    if (n > 0) conns.byIp.set(who, n);
+    else conns.byIp.delete(who);
+  };
+
   const enc = new TextEncoder();
-  let cleanup = () => {};
+  let cleanup = () => release();
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -32,6 +55,7 @@ export async function GET(req: Request) {
         if (done) return;
         done = true;
         closed = true;
+        release();
         clearInterval(ping);
         unsubscribe();
         try {
@@ -41,6 +65,7 @@ export async function GET(req: Request) {
         }
       };
       req.signal.addEventListener("abort", () => cleanup());
+      if (req.signal.aborted) cleanup();
     },
     cancel() {
       cleanup();

@@ -1,6 +1,6 @@
 import { isAllowedMime, maxBytesFor, mediaKey, mediaUrl } from "@chain/db";
 import { presignSchema, zodMessage } from "@/lib/schemas";
-import { allow, error, json, requestOrigin, tooMany } from "@/lib/server";
+import { allow, error, json, badBody, readJson, requestOrigin, tooMany } from "@/lib/server";
 import { storage } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,9 @@ export const dynamic = "force-dynamic";
  * incoming key; then call POST /api/v1/upload/complete.
  */
 export async function POST(req: Request) {
-  const parsed = presignSchema.safeParse(await req.json().catch(() => null));
+  const body = await readJson(req, 2048);
+  if (!body.ok) return badBody(body.status);
+  const parsed = presignSchema.safeParse(body.data);
   if (!parsed.success) return error(422, "invalid", zodMessage(parsed.error));
   const { sha256, mime, size } = parsed.data;
 

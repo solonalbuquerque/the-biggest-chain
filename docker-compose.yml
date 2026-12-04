@@ -50,6 +50,7 @@ services:
       SPACES_KEY: ${SPACES_KEY:-}
       SPACES_SECRET: ${SPACES_SECRET:-}
       IP_SALT: ${IP_SALT:?set IP_SALT}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
       REPORTS_TO_HIDE: ${REPORTS_TO_HIDE:-3}
       PROJECT_GITHUB_URL: ${PROJECT_GITHUB_URL:-https://github.com/solonalbuquerque/the-biggest-chain}
       CREATOR_LINKEDIN_URL: ${CREATOR_LINKEDIN_URL:-https://www.linkedin.com/in/solonalbuquerque/}
