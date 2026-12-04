@@ -1,0 +1,68 @@
+# THE BIGGEST CHAIN — production stack (Portainer: Stacks → Add stack → Repository or Upload).
+# Set the variables below in Portainer's "Environment variables" section (see .env.example).
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chain_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-chain}
+    volumes:
+      - chain_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    image: the-biggest-chain-migrate:latest
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER:-chain_owner}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-chain}
+      CHAIN_APP_PASSWORD: ${CHAIN_APP_PASSWORD:?set CHAIN_APP_PASSWORD}
+
+  web:
+    build:
+      context: .
+      target: web
+    image: the-biggest-chain-web:latest
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://chain_app:${CHAIN_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-chain}
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-spaces}
+      DATA_DIR: /data
+      MEDIA_PUBLIC_BASE: ${MEDIA_PUBLIC_BASE:-}
+      SPACES_ENDPOINT: ${SPACES_ENDPOINT:-}
+      SPACES_REGION: ${SPACES_REGION:-}
+      SPACES_BUCKET: ${SPACES_BUCKET:-}
+      SPACES_KEY: ${SPACES_KEY:-}
+      SPACES_SECRET: ${SPACES_SECRET:-}
+      IP_SALT: ${IP_SALT:?set IP_SALT}
+      REPORTS_TO_HIDE: ${REPORTS_TO_HIDE:-3}
+    volumes:
+      - chain_data:/data
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    # Behind Traefik? Remove "ports" and uncomment:
+    # labels:
+    #   - traefik.enable=true
+    #   - traefik.http.routers.chain.rule=Host(`thebiggestchain.com`)
+    #   - traefik.http.routers.chain.entrypoints=websecure
+    #   - traefik.http.routers.chain.tls.certresolver=letsencrypt
+    #   - traefik.http.services.chain.loadbalancer.server.port=3000
+
+volumes:
+  chain_pg:
+  chain_data:

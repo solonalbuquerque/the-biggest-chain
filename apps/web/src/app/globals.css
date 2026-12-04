@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #07070a;
+  --color-ink-2: #0e0e13;
+  --color-ink-3: #16161d;
+  --color-line: #26262f;
+  --color-bone: #f3efe6;
+  --color-dim: #8d8a83;
+  --color-molten: #ffb020;
+  --color-molten-2: #ff6a1a;
+  --color-ok: #4ade80;
+  --color-bad: #f87171;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(255, 176, 32, 0.10), transparent 70%),
+    var(--color-ink);
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--color-molten);
+  color: var(--color-ink);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.molten-text {
+  background: linear-gradient(180deg, #ffd27a 0%, var(--color-molten) 45%, var(--color-molten-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* vertical chain spine behind the feed */
+.chain-spine {
+  position: relative;
+}
+.chain-spine::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    180deg,
+    var(--color-line) 0 10px,
+    transparent 10px 16px
+  );
+  z-index: 0;
+}
+
+@keyframes forge-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+    box-shadow: 0 0 0 0 rgba(255, 176, 32, 0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 0 0 10px rgba(255, 176, 32, 0);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+.forge-in {
+  animation: forge-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes tick {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-6%); color: #fff; }
+  100% { transform: translateY(0); }
+}
+.tick {
+  animation: tick 500ms ease-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.live-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-in, .tick, .live-dot { animation: none; }
+  html { scroll-behavior: auto; }
+}

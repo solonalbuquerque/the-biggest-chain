@@ -1,0 +1,15 @@
+# Local development: only PostgreSQL. Run the app with `pnpm dev`.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chain_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-owner}
+      POSTGRES_DB: ${POSTGRES_DB:-chain}
+    ports:
+      - "127.0.0.1:5455:5432"
+    volumes:
+      - chain_pg_dev:/var/lib/postgresql/data
+
+volumes:
+  chain_pg_dev:

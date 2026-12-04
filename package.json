@@ -1,0 +1,19 @@
+{
+  "name": "the-biggest-chain",
+  "private": true,
+  "packageManager": "pnpm@10.7.1",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d",
+    "db:migrate": "node --env-file=.env packages/db/scripts/migrate.mjs",
+    "chain:hide": "node --env-file=.env packages/db/scripts/hide.mjs hide",
+    "chain:unhide": "node --env-file=.env packages/db/scripts/hide.mjs unhide",
+    "chain:verify": "node --experimental-strip-types --no-warnings packages/db/scripts/verify.mjs"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["sharp", "esbuild", "unrs-resolver"]
+  }
+}
