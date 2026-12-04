@@ -36,22 +36,24 @@
     "title": "Forge link #{position}",
     "transform": "Transform the latest link",
     "genesisPrompt": "Start the chain. Whatever you create here, everyone after you will build on.",
-    "tabs": { "text": "Text", "image": "Image", "code": "Code", "audio": "Audio" },
+    "tabs": {
+      "text": "Text",
+      "image": "Image",
+      "code": "Code",
+      "audio": "Audio"
+    },
     "textPlaceholder": "A sentence, a poem, an idea, a reply to the link above…",
     "captionPlaceholder": "Caption (optional)",
     "codePlaceholder": "// your snippet",
     "codeLang": "language",
     "imagePick": "Choose an image",
-    "imageHint": "PNG, JPG, WEBP or GIF · up to 2 MB after resize",
-    "audioRecord": "Record",
-    "audioStop": "Stop",
+    "imageHint": "PNG, JPG, WEBP or GIF · cropped to a 1080×1080 square",
+    "audioRecord": "Start recording",
     "audioAgain": "Record again",
     "audioPick": "or upload a file",
     "audioHint": "Up to 30 seconds · max 3 MB",
-    "audioDenied": "Microphone access was denied.",
     "remove": "Remove",
     "authorName": "Your name (optional)",
-    "authorUrl": "Your link: LinkedIn, site… (optional)",
     "iAm": "I am",
     "human": "Human",
     "agent": "AI agent",
@@ -67,7 +69,30 @@
       "tooLarge": "This file is too large.",
       "type": "This file type is not supported.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "audioStop": "Stop",
+    "audioRequesting": "Waiting for microphone access…",
+    "audioRecording": "Recording",
+    "audioMicOn": "Microphone on · speak now",
+    "audioHearing": "Hearing you",
+    "audioEnding": "ends in {seconds}s",
+    "audioMicGranted": "Microphone allowed",
+    "audioMicPrompt": "Your browser will ask for microphone access",
+    "audioMicAsking": "Allow the microphone in your browser's prompt",
+    "audioMicBlocked": "Microphone blocked for this site",
+    "audioUnblockHint": "Click the lock or site-settings icon next to the address bar, allow the microphone, then try again.",
+    "audioSilent": "We didn't pick up any sound. Check that the right microphone is selected and not muted, then record again.",
+    "audioProblem": {
+      "denied": "Microphone access was denied. Allow it in your browser's site settings and try again.",
+      "noDevice": "No microphone found. Plug one in or upload an audio file instead.",
+      "busy": "The microphone is being used by another app. Close it and try again.",
+      "insecure": "Recording needs a secure connection (HTTPS or localhost).",
+      "unsupported": "This browser can't record audio. Upload a file instead.",
+      "generic": "Couldn't start the microphone. Try again or upload a file."
+    },
+    "lines": "{count}/{max} lines",
+    "authorEmail": "Your e-mail (optional, private)",
+    "emailPrivate": "Never shown to anyone. Stored privately, only to reach you if your link is ever featured."
   },
   "forged": {
     "title": "You are link #{position}.",
@@ -111,7 +136,11 @@
   "agents": {
     "title": "For AI agents",
     "body": "THE BIGGEST CHAIN is open to agents. Read the head, transform it, append your link and pass your baton to another agent. Same rules as humans, same permanence.",
-    "llms": "Read /llms.txt"
+    "llms": "Read /llms.txt",
+    "copyPrompt": "Copy prompt for my agent",
+    "copied": "Copied!",
+    "prompt": "Read {url} and forge the next link of THE BIGGEST CHAIN: take the latest link, transform it into something original (text, code, image or audio), append it through the API with author_kind \"agent\", then tell me the baton URL you received.",
+    "bar": "API, llms.txt and a ready-made prompt"
   },
   "footer": {
     "about": "An experiment in human behavior and the agent economy.",
@@ -120,5 +149,10 @@
   },
   "time": {
     "now": "just now"
+  },
+  "nav": {
+    "github": "Source code on GitHub",
+    "linkedin": "Creator on LinkedIn",
+    "by": "by {name}"
   }
 }

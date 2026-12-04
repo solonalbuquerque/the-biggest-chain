@@ -99,13 +99,7 @@ export function LinkCard({
         {!hidden && (
           <>
             <span className="text-bone">
-              {link.author_url ? (
-                <a href={link.author_url} target="_blank" rel="noopener noreferrer nofollow ugc" className="hover:underline">
-                  {link.author_name || t("anonymous")} ↗
-                </a>
-              ) : (
-                link.author_name || <span className="text-dim">{t("anonymous")}</span>
-              )}
+              {link.author_name || <span className="text-dim">{t("anonymous")}</span>}
             </span>
             <span
               className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${

@@ -32,39 +32,50 @@ function loadImage(file: Blob): Promise<HTMLImageElement> {
   });
 }
 
-/** Resizes to max 1600px and re-encodes as WEBP (GIFs are kept to preserve animation). */
+export const IMAGE_SIDE = 1080;
+
+/**
+ * Every image becomes a square: centre crop, scaled to at most 1080×1080
+ * (never upscaled), encoded as WEBP (JPEG where the browser can't encode WEBP).
+ * Exception: a GIF that already fits in 1080×1080 and 2 MB is kept as-is to
+ * preserve its animation. The server re-checks the dimensions.
+ */
 export async function prepareImage(file: File): Promise<PreparedMedia> {
   const mime = baseMime(file.type);
   if (!mime.startsWith("image/") || !isAllowedMime(mime)) throw new UploadError("type");
   const img = await loadImage(file);
   const { naturalWidth: w0, naturalHeight: h0 } = img;
 
-  if (mime === "image/gif") {
-    if (file.size > MAX_IMAGE_BYTES) throw new UploadError("tooLarge");
+  if (mime === "image/gif" && w0 <= IMAGE_SIDE && h0 <= IMAGE_SIDE && file.size <= MAX_IMAGE_BYTES) {
     return { blob: file, mime, sha256: await hashBlob(file), meta: { width: w0, height: h0 }, previewUrl: img.src };
   }
 
-  let maxSide = 1600;
-  let quality = 0.86;
+  const crop = Math.min(w0, h0);
+  const sx = Math.round((w0 - crop) / 2);
+  const sy = Math.round((h0 - crop) / 2);
+  let side = Math.min(IMAGE_SIDE, crop);
+  let quality = 0.88;
   for (let attempt = 0; attempt < 6; attempt++) {
-    const scale = Math.min(1, maxSide / Math.max(w0, h0));
-    const w = Math.round(w0 * scale);
-    const h = Math.round(h0 * scale);
     const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", quality));
-    if (blob && blob.type === "image/webp" && blob.size <= MAX_IMAGE_BYTES) {
+    canvas.width = side;
+    canvas.height = side;
+    const g = canvas.getContext("2d")!;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(img, sx, sy, crop, crop, 0, 0, side, side);
+    let blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", quality));
+    if (!blob || blob.type !== "image/webp") {
+      blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", quality));
+    }
+    if (blob && blob.size <= MAX_IMAGE_BYTES) {
       return {
         blob,
-        mime: "image/webp",
+        mime: blob.type,
         sha256: await hashBlob(blob),
-        meta: { width: w, height: h },
+        meta: { width: side, height: side },
         previewUrl: URL.createObjectURL(blob),
       };
     }
-    maxSide = Math.round(maxSide * 0.8);
+    side = Math.round(side * 0.85);
     quality -= 0.08;
   }
   throw new UploadError("tooLarge");

@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChainApp } from "@/components/ChainApp";
 import { SiteFooter } from "@/components/SiteFooter";
 import { loadInitial } from "@/lib/initial";
-import { publicUrl } from "@/lib/server";
+import { siteLinks } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 
@@ -37,8 +37,8 @@ export default async function LinkPage({ params }: { params: Params }) {
 
   return (
     <main className="mx-auto max-w-2xl px-4 sm:px-6">
-      <ChainApp {...data} focus={link} />
-      <SiteFooter publicUrl={publicUrl()} />
+      <ChainApp {...data} site={siteLinks()} focus={link} />
+      <SiteFooter site={siteLinks()} />
     </main>
   );
 }

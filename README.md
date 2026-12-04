@@ -53,6 +53,7 @@ Abra http://localhost:3000. Com `STORAGE_DRIVER=local`, os arquivos ficam em `ap
   - Um elo só entra se estender o head com o `prev_hash` correto.
   - O head só avança de um em um.
 - **O app** conecta como `chain_app`: lê e insere, e só pode **ocultar** um elo (com 3 denúncias). Reexibir é ação administrativa.
+- **E-mail do autor** (opcional) fica na tabela `link_contacts`, onde o app **só consegue gravar** (sem permissão de leitura). Nenhuma rota, exportação ou evento ao vivo consegue expô-lo. Ele também não entra em nenhum hash. Só o usuário dono do banco consegue consultar.
 - **Mídia** é endereçada por conteúdo:
   - O navegador envia o arquivo para `incoming/<aleatório>`.
   - O servidor recalcula o sha256 e grava `media/<sha256>.<ext>`.

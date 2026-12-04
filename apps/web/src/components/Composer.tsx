@@ -24,7 +24,13 @@ export interface ForgedResult {
 type Phase = "idle" | "hashing" | "uploading" | "forging";
 
 const TABS: LinkKind[] = ["text", "image", "code", "audio"];
-const LIMITS = { text: 500, caption: 280, code: 4000 };
+const LIMITS = { text: 500, textLines: 12, caption: 280, captionLines: 4, code: 4000, codeLines: 80 };
+
+/** Cuts to max characters and max lines (same rules the server enforces). */
+function clamp(v: string, maxChars: number, maxLines: number): string {
+  return v.replace(/\r\n/g, "\n").split("\n").slice(0, maxLines).join("\n").slice(0, maxChars);
+}
+const lineCount = (v: string) => (v ? v.split("\n").length : 0);
 
 export function Composer({
   nextPosition,
@@ -45,18 +51,19 @@ export function Composer({
   const [codeLang, setCodeLang] = useState("");
   const [media, setMedia] = useState<PreparedMedia | null>(null);
   const [authorName, setAuthorName] = useState("");
-  const [authorUrl, setAuthorUrl] = useState("");
+  const [authorEmail, setAuthorEmail] = useState("");
   const [authorKind, setAuthorKind] = useState<"human" | "agent">("human");
   const [agentModel, setAgentModel] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [err, setErr] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("tbc:author") ?? "{}");
       if (saved.name) setAuthorName(saved.name);
-      if (saved.url) setAuthorUrl(saved.url);
     } catch {
       /* ignore */
     }
@@ -64,8 +71,10 @@ export function Composer({
 
   function switchKind(k: LinkKind) {
     setKind(k);
+    if (k !== "text") setText((v) => clamp(v, LIMITS.caption, LIMITS.captionLines));
     setMedia(null);
     setErr(null);
+    setNotice(null);
   }
 
   function explain(e: unknown) {
@@ -88,7 +97,8 @@ export function Composer({
     }
   }
 
-  async function onRecorded(blob: Blob, seconds: number) {
+  async function onRecorded(blob: Blob, seconds: number, info: { silent: boolean }) {
+    setNotice(info.silent ? t("audioSilent") : null);
     setPhase("hashing");
     try {
       setMedia(await prepareAudio(blob, seconds));
@@ -116,7 +126,7 @@ export function Composer({
         mediaId = await uploadMedia(media);
       }
       setPhase("forging");
-      localStorage.setItem("tbc:author", JSON.stringify({ name: authorName, url: authorUrl }));
+      localStorage.setItem("tbc:author", JSON.stringify({ name: authorName })); // the e-mail is never stored client-side
       const res = await fetch("/api/v1/links", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -129,7 +139,7 @@ export function Composer({
           media_mime: mediaId?.media_mime ?? null,
           media_meta: media?.meta ?? null,
           author_name: authorName.trim() || null,
-          author_url: authorUrl.trim() ? (/^https?:\/\//i.test(authorUrl.trim()) ? authorUrl.trim() : `https://${authorUrl.trim()}`) : null,
+          author_email: authorEmail.trim() || null,
           author_kind: authorKind,
           agent_model: authorKind === "agent" ? agentModel.trim() || null : null,
           baton: batonCode,
@@ -194,12 +204,12 @@ export function Composer({
             <div>
               <textarea
                 value={text}
-                onChange={(e) => setText(e.target.value.slice(0, LIMITS.text))}
+                onChange={(e) => setText(clamp(e.target.value, LIMITS.text, LIMITS.textLines))}
                 placeholder={t("textPlaceholder")}
                 rows={4}
                 className={`${input} resize-y text-lg`}
               />
-              <Counter value={text.length} max={LIMITS.text} />
+              <Counter value={text.length} max={LIMITS.text} lines={lineCount(text)} maxLines={LIMITS.textLines} />
             </div>
           )}
 
@@ -214,13 +224,13 @@ export function Composer({
               <div>
                 <textarea
                   value={code}
-                  onChange={(e) => setCode(e.target.value.slice(0, LIMITS.code))}
+                  onChange={(e) => setCode(clamp(e.target.value, LIMITS.code, LIMITS.codeLines))}
                   placeholder={t("codePlaceholder")}
                   rows={8}
                   spellCheck={false}
                   className={`${input} resize-y font-mono text-[13px]`}
                 />
-                <Counter value={code.length} max={LIMITS.code} />
+                <Counter value={code.length} max={LIMITS.code} lines={lineCount(code)} maxLines={LIMITS.codeLines} />
               </div>
             </>
           )}
@@ -239,7 +249,14 @@ export function Composer({
                     <span>
                       sha256 {media.sha256.slice(0, 12)}… · {(media.blob.size / 1024).toFixed(0)} KB
                     </span>
-                    <button type="button" onClick={() => setMedia(null)} className="hover:text-bad">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMedia(null);
+                        setNotice(null);
+                      }}
+                      className="hover:text-bad"
+                    >
                       {t("remove")}
                     </button>
                   </div>
@@ -260,7 +277,8 @@ export function Composer({
                 </label>
               ) : (
                 <div className="flex flex-col items-center gap-3 py-4">
-                  <AudioRecorder onRecorded={onRecorded} />
+                  <AudioRecorder onRecorded={onRecorded} onActiveChange={setRecording} />
+                  {!recording && (
                   <label className="cursor-pointer text-xs text-dim underline-offset-4 hover:text-bone hover:underline">
                     {t("audioPick")}
                     <input
@@ -271,7 +289,8 @@ export function Composer({
                       onChange={(e) => onFile(e.target.files?.[0])}
                     />
                   </label>
-                  <span className="text-xs text-dim">{t("audioHint")}</span>
+                  )}
+                  {!recording && <span className="text-xs text-dim">{t("audioHint")}</span>}
                 </div>
               )}
             </div>
@@ -280,13 +299,13 @@ export function Composer({
           {kind !== "text" && (
             <input
               value={text}
-              onChange={(e) => setText(e.target.value.slice(0, LIMITS.caption))}
+              onChange={(e) => setText(clamp(e.target.value, LIMITS.caption, LIMITS.captionLines))}
               placeholder={t("captionPlaceholder")}
               className={input}
             />
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
             <input
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value.slice(0, 60))}
@@ -294,14 +313,17 @@ export function Composer({
               className={input}
               autoComplete="name"
             />
-            <input
-              value={authorUrl}
-              onChange={(e) => setAuthorUrl(e.target.value.slice(0, 200))}
-              placeholder={t("authorUrl")}
-              className={input}
-              inputMode="url"
-              autoComplete="url"
-            />
+            <div>
+              <input
+                type="email"
+                value={authorEmail}
+                onChange={(e) => setAuthorEmail(e.target.value.slice(0, 254))}
+                placeholder={t("authorEmail")}
+                className={input}
+                autoComplete="email"
+              />
+              <p className="mt-1 pl-1 text-[11px] text-dim">🔒 {t("emailPrivate")}</p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -329,6 +351,9 @@ export function Composer({
           </div>
         </div>
 
+        {notice && !err && (
+          <p className="mt-4 rounded-lg bg-molten/10 px-4 py-2 text-sm text-molten">⚠ {notice}</p>
+        )}
         {err && <p className="mt-4 rounded-lg bg-bad/10 px-4 py-2 text-sm text-bad">{err}</p>}
 
         <button
@@ -350,10 +375,14 @@ export function Composer({
   );
 }
 
-function Counter({ value, max }: { value: number; max: number }) {
+function Counter({ value, max, lines, maxLines }: { value: number; max: number; lines: number; maxLines: number }) {
+  const t = useTranslations("composer");
   return (
-    <div className={`mt-1 text-right font-mono text-[11px] ${value >= max ? "text-molten" : "text-dim"}`}>
-      {value}/{max}
+    <div className="mt-1 flex justify-end gap-3 font-mono text-[11px] text-dim">
+      <span className={lines >= maxLines ? "text-molten" : ""}>{t("lines", { count: lines, max: maxLines })}</span>
+      <span className={value >= max ? "text-molten" : ""}>
+        {value}/{max}
+      </span>
     </div>
   );
 }

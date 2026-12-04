@@ -3,6 +3,8 @@
 import type { ChainHead, PublicLink } from "@chain/db/types";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { SiteLinks } from "@/lib/site";
+import { AgentsCard } from "./AgentsCard";
 import { BatonBanner, type BatonInfo } from "./BatonBanner";
 import { ChainKnot } from "./ChainKnot";
 import { Composer, type ForgedResult } from "./Composer";
@@ -22,12 +24,14 @@ export function ChainApp({
   initialNextBefore,
   baton: initialBaton = null,
   focus = null,
+  site,
 }: {
   initialHead: ChainHead;
   initialLinks: PublicLink[];
   initialNextBefore: number | null;
   baton?: BatonInfo | null;
   focus?: PublicLink | null;
+  site: SiteLinks;
 }) {
   const t = useTranslations("feed");
   const [head, setHead] = useState(initialHead);
@@ -124,7 +128,7 @@ export function ChainApp({
 
   return (
     <>
-      <Hero count={head.position} headHash={head.hash} live={live} />
+      <Hero count={head.position} headHash={head.hash} live={live} site={site} />
 
       {baton && batonOpen && (
         <BatonBanner baton={baton} headPosition={head.position} onDismiss={() => setBatonOpen(false)} />
@@ -137,6 +141,8 @@ export function ChainApp({
       )}
 
       <Composer nextPosition={head.position + 1} headLink={headLink} batonCode={activeBaton} onForged={onForged} />
+
+      <AgentsCard origin={site.origin} />
 
       <section className="mt-16">
         <h2 className="mb-6 flex items-center justify-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-dim">

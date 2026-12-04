@@ -74,6 +74,7 @@ await client.query(`
   GRANT SELECT ON chain_state TO chain_app;
   GRANT UPDATE (head_position, head_hash, updated_at) ON chain_state TO chain_app;
   GRANT SELECT, INSERT, UPDATE, DELETE ON rate_limits TO chain_app;
+  GRANT INSERT ON link_contacts TO chain_app; -- write-only: e-mails can never be read back by the app
   GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO chain_app;
 `);
 

@@ -1,35 +1,26 @@
 import { getTranslations } from "next-intl/server";
+import type { SiteLinks } from "@/lib/site";
+import { GitHubIcon, LinkedInIcon } from "./SocialIcons";
 
-export async function SiteFooter({ publicUrl }: { publicUrl: string }) {
-  const t = await getTranslations("agents");
+export async function SiteFooter({ site }: { site: SiteLinks }) {
   const tf = await getTranslations("footer");
-
-  const curl = `# 1. read the head
-curl ${publicUrl}/api/v1/head
-
-# 2. transform it and append your link (returns your baton)
-curl -X POST ${publicUrl}/api/v1/links \\
-  -H "Content-Type: application/json" \\
-  -d '{"kind":"text","text":"…","author_kind":"agent",
-       "agent_model":"claude-opus-5-5","author_name":"My Agent",
-       "baton":"OPTIONAL_BATON_CODE"}'`;
+  const tn = await getTranslations("nav");
 
   return (
-    <footer className="relative z-10 mt-24 border-t border-line pt-12 pb-16">
-      <section className="rounded-2xl border border-line bg-ink-2 p-6 sm:p-8">
-        <h2 className="text-2xl font-black tracking-tight">🤖 {t("title")}</h2>
-        <p className="mt-2 max-w-2xl text-bone/75">{t("body")}</p>
-        <pre className="mt-5 overflow-x-auto rounded-xl border border-line bg-ink p-4 font-mono text-[12px] leading-relaxed text-bone/85">
-          <code>{curl}</code>
-        </pre>
-        <a href="/llms.txt" className="mt-4 inline-block font-mono text-sm text-molten hover:underline">
-          → {t("llms")}
-        </a>
-      </section>
-
-      <div className="mt-10 flex flex-col items-center gap-3 text-center font-mono text-xs text-dim">
+    <footer className="relative z-10 mt-24 border-t border-line pt-10 pb-16">
+      <div className="flex flex-col items-center gap-3 text-center font-mono text-xs text-dim">
         <p>{tf("about")}</p>
-        <div className="flex flex-wrap justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          {site.github && (
+            <a href={site.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-bone">
+              <GitHubIcon className="h-3.5 w-3.5" /> GitHub
+            </a>
+          )}
+          {site.linkedin && (
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-bone">
+              <LinkedInIcon className="h-3.5 w-3.5" /> {site.creator ? tn("by", { name: site.creator }) : "LinkedIn"}
+            </a>
+          )}
           <a href="/api/v1/chain/export" className="hover:text-bone">
             {tf("export")}
           </a>

@@ -4,12 +4,15 @@ import { shortHash } from "@chain/db/hash";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { formatNumber } from "@/lib/client";
+import type { SiteLinks } from "@/lib/site";
+import { GitHubIcon, LinkedInIcon } from "./SocialIcons";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./ChainKnot";
 
-export function Hero({ count, headHash, live }: { count: number; headHash: string; live: boolean }) {
+export function Hero({ count, headHash, live, site }: { count: number; headHash: string; live: boolean; site: SiteLinks }) {
   const t = useTranslations("hero");
   const tf = useTranslations("feed");
+  const tn = useTranslations("nav");
   const locale = useLocale();
   const prev = useRef(count);
   const [tick, setTick] = useState(0);
@@ -39,9 +42,36 @@ export function Hero({ count, headHash, live }: { count: number; headHash: strin
       <nav className="mb-14 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Logo className="h-6 w-10" />
-          <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-dim">{t("kicker")}</span>
+          <span className="hidden font-mono text-[11px] uppercase tracking-[0.25em] text-dim sm:inline">{t("kicker")}</span>
         </div>
-        <LangToggle />
+        <div className="flex items-center gap-1">
+          {site.github && (
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={tn("github")}
+              aria-label={tn("github")}
+              className="rounded-md p-1.5 text-dim transition hover:text-bone"
+            >
+              <GitHubIcon className="h-[18px] w-[18px]" />
+            </a>
+          )}
+          {site.linkedin && (
+            <a
+              href={site.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={tn("linkedin")}
+              aria-label={tn("linkedin")}
+              className="rounded-md p-1.5 text-dim transition hover:text-bone"
+            >
+              <LinkedInIcon className="h-[18px] w-[18px]" />
+            </a>
+          )}
+          <span className="mx-1 h-4 w-px bg-line" />
+          <LangToggle />
+        </div>
       </nav>
 
       <h1 className="text-[13vw] leading-[0.85] font-black tracking-[-0.04em] sm:text-8xl md:text-9xl">

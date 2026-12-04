@@ -1,4 +1,4 @@
-import { isAllowedMime, maxBytesFor, mediaKey, mediaUrl, sha256Hex } from "@chain/db";
+import { MAX_IMAGE_SIDE, imageSize, isAllowedMime, maxBytesFor, mediaKey, mediaKindOf, mediaUrl, sha256Hex } from "@chain/db";
 import { completeSchema, zodMessage } from "@/lib/schemas";
 import { error, json } from "@/lib/server";
 import { isIncomingKey, storage } from "@/lib/storage";
@@ -29,6 +29,17 @@ export async function POST(req: Request) {
     const actual = await sha256Hex(body);
     if (actual !== sha256) {
       return error(422, "hash_mismatch", "The uploaded file does not match the declared sha256.");
+    }
+    if (mediaKindOf(mime) === "image") {
+      const size = imageSize(body, mime);
+      if (!size) return error(422, "bad_image", `The file is not a valid ${mime}.`);
+      if (size.width > MAX_IMAGE_SIDE || size.height > MAX_IMAGE_SIDE) {
+        return error(
+          422,
+          "image_too_big",
+          `Max ${MAX_IMAGE_SIDE}×${MAX_IMAGE_SIDE} px (got ${size.width}×${size.height}). Crop or resize first.`,
+        );
+      }
     }
     if (!(await s.exists(finalKey))) await s.putFinal(finalKey, body, mime);
     return json({ media_sha256: sha256, media_mime: mime, media_url: mediaUrl(sha256, mime) });

@@ -3,8 +3,8 @@ import { z } from "zod";
 const optStr = (max: number) =>
   z
     .string()
-    .trim()
-    .max(max)
+    .transform((v) => v.replace(/\r\n/g, "\n").trim())
+    .pipe(z.string().max(max))
     .optional()
     .nullable()
     .transform((v) => (v ? v : null));
@@ -13,11 +13,13 @@ const sha = z.string().regex(/^[a-f0-9]{64}$/, "must be a lowercase hex sha256")
 
 export const LIMITS = {
   text: 500,
+  textLines: 12,
   caption: 280,
+  captionLines: 4,
   code: 4000,
+  codeLines: 80,
   codeLang: 30,
   authorName: 60,
-  authorUrl: 200,
   agentModel: 60,
 };
 
@@ -43,9 +45,16 @@ export const newLinkSchema = z
       .optional()
       .nullable(),
     author_name: optStr(LIMITS.authorName),
-    author_url: optStr(LIMITS.authorUrl).refine((v) => !v || /^https?:\/\/[^\s]+$/i.test(v), {
-      message: "author_url must start with http:// or https://",
-    }),
+    // Private contact: stored write-only, never shown or returned. (author_url is no longer accepted.)
+    author_email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(254)
+      .optional()
+      .nullable()
+      .transform((v) => (v ? v : null))
+      .refine((v) => !v || z.email().safeParse(v).success, { message: "invalid e-mail" }),
     author_kind: z.enum(["human", "agent"]).default("human"),
     agent_model: optStr(LIMITS.agentModel),
     baton: z
@@ -58,6 +67,14 @@ export const newLinkSchema = z
     locale: z.enum(["en", "pt"]).optional().nullable(),
   })
   .superRefine((v, ctx) => {
+    const lines = (x: string | null) => (x ? x.split("\n").length : 0);
+    const textMax = v.kind === "text" ? LIMITS.textLines : LIMITS.captionLines;
+    if (lines(v.text) > textMax) {
+      ctx.addIssue({ code: "custom", path: ["text"], message: `max ${textMax} lines` });
+    }
+    if (lines(v.code) > LIMITS.codeLines) {
+      ctx.addIssue({ code: "custom", path: ["code"], message: `max ${LIMITS.codeLines} lines` });
+    }
     if (v.kind === "text" && !v.text) ctx.addIssue({ code: "custom", path: ["text"], message: "text is required" });
     if (v.kind === "code" && !v.code) ctx.addIssue({ code: "custom", path: ["code"], message: "code is required" });
     if ((v.kind === "image" || v.kind === "audio") && (!v.media_sha256 || !v.media_mime)) {

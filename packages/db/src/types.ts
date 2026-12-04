@@ -58,6 +58,8 @@ export interface NewLinkInput {
   author_url: string | null;
   author_kind: AuthorKind;
   agent_model: string | null;
+  /** Private. Stored write-only in link_contacts, never returned anywhere. */
+  author_email: string | null;
   locale: string | null;
   ip_hash: string | null;
 }

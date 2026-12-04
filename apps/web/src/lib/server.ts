@@ -1,6 +1,18 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { hit } from "@chain/db";
+import type { SiteLinks } from "./site";
+
+/** Project and creator links shown in the header (set via env; empty hides them). */
+export function siteLinks(): SiteLinks {
+  const v = (x: string | undefined) => (x && x.trim() ? x.trim() : null);
+  return {
+    github: v(process.env.PROJECT_GITHUB_URL ?? "https://github.com/solonalbuquerque/the-biggest-chain"),
+    linkedin: v(process.env.CREATOR_LINKEDIN_URL ?? "https://www.linkedin.com/in/solonalbuquerque/"),
+    creator: v(process.env.CREATOR_NAME),
+    origin: publicUrl(),
+  };
+}
 
 export function publicUrl(): string {
   return (process.env.PUBLIC_URL ?? "http://localhost:3000").replace(/\/$/, "");

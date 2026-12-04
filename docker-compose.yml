@@ -51,6 +51,9 @@ services:
       SPACES_SECRET: ${SPACES_SECRET:-}
       IP_SALT: ${IP_SALT:?set IP_SALT}
       REPORTS_TO_HIDE: ${REPORTS_TO_HIDE:-3}
+      PROJECT_GITHUB_URL: ${PROJECT_GITHUB_URL:-https://github.com/solonalbuquerque/the-biggest-chain}
+      CREATOR_LINKEDIN_URL: ${CREATOR_LINKEDIN_URL:-https://www.linkedin.com/in/solonalbuquerque/}
+      CREATOR_NAME: ${CREATOR_NAME:-}
     volumes:
       - chain_data:/data
     ports:

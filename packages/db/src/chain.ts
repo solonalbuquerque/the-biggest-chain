@@ -241,6 +241,10 @@ export async function appendLink(input: NewLinkInput, batonCode?: string | null)
       ],
     );
 
+    if (input.author_email) {
+      await c.query("INSERT INTO link_contacts (position, email) VALUES ($1, $2)", [position, input.author_email]);
+    }
+
     let code = newBatonCode();
     for (let attempt = 0; ; attempt++) {
       try {

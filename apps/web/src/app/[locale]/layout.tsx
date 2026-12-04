@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("description"),
     openGraph: { title: t("title"), description: t("description"), type: "website", siteName: "THE BIGGEST CHAIN" },
     twitter: { card: "summary_large_image" },
-    alternates: { languages: { en: "/", pt: "/pt" } },
+    alternates: { languages: { en: "/", pt: "/pt" }, types: { "text/plain": "/llms.txt" } },
     icons: { icon: "/icon.svg" },
   };
 }
